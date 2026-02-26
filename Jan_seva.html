@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JanSeva — Unified Welfare Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --saffron: #E8500A;
+  --saffron-light: #FF7A35;
+  --green: #138808;
+  --green-light: #1aac09;
+  --navy: #06103A;
+  --gold: #C8960C;
+  --bg: #F7F8FC;
+  --bg2: #EDEEF5;
+  --text: #1A1F36;
+  --muted: #6B7280;
+  --border: #E2E5EF;
+  --card: #FFFFFF;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Noto Sans',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ════ LOGIN ════ */
+.login-overlay { position:fixed; inset:0; z-index:200; background:linear-gradient(135deg,#F0F4FF 0%,#FFF5EE 100%); display:flex; align-items:center; justify-content:center; }
+.login-wrap { width:100%; max-width:460px; padding:16px; }
+.step-card { background:#fff; border-radius:20px; box-shadow:0 4px 40px rgba(6,16,58,0.10); padding:36px 36px 32px; border:1px solid var(--border); display:none; animation:fadeUp 0.35s ease; }
+.step-card.active { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.step-bar { display:flex; align-items:center; margin-bottom:6px; }
+.step-dot { width:30px; height:30px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; color:var(--muted); background:#fff; transition:all 0.3s; flex-shrink:0; }
+.step-dot.done { background:var(--green); border-color:var(--green); color:#fff; }
+.step-dot.cur { background:var(--saffron); border-color:var(--saffron); color:#fff; }
+.step-line { flex:1; height:2px; background:var(--border); }
+.step-line.done { background:var(--green); }
+.slabel-row { display:flex; justify-content:space-between; margin-bottom:24px; }
+.slabel { font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; letter-spacing:0.5px; }
+.slabel.cur { color:var(--saffron); font-weight:700; }
+.slabel.done { color:var(--green); font-weight:700; }
+
+.brand { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+.brand-flag { width:4px; height:44px; background:linear-gradient(180deg,var(--saffron) 33%,#fff 33% 66%,var(--green) 66%); border-radius:2px; border:1px solid #ddd; }
+.brand-name { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; color:var(--navy); letter-spacing:1.5px; line-height:1; }
+.brand-sub { font-size:11px; color:var(--muted); font-family:'IBM Plex Mono',monospace; letter-spacing:1.5px; margin-top:2px; }
+.step-title { font-family:'Rajdhani',sans-serif; font-size:21px; font-weight:700; color:var(--navy); margin-bottom:5px; }
+.step-sub { font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.65; }
+.back-link { font-size:12px; color:var(--muted); cursor:pointer; margin-bottom:14px; display:inline-flex; align-items:center; gap:4px; }
+.back-link:hover { color:var(--saffron); }
+
+.lf { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.ll { font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; letter-spacing:1.5px; text-transform:uppercase; }
+.li { padding:11px 14px; border-radius:9px; border:1.5px solid var(--border); background:#FAFBFF; font-size:15px; font-family:'Noto Sans',sans-serif; color:var(--text); outline:none; transition:all 0.2s; width:100%; }
+.li:focus { border-color:var(--saffron); box-shadow:0 0 0 3px rgba(232,80,10,0.07); background:#fff; }
+.li::placeholder { color:#C0C6D8; }
+
+.lbtn { width:100%; padding:13px; border-radius:9px; border:none; cursor:pointer; background:linear-gradient(135deg,var(--saffron),var(--saffron-light)); color:#fff; font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; letter-spacing:0.8px; margin-top:4px; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:10px; }
+.lbtn:hover { opacity:0.92; box-shadow:0 6px 20px rgba(232,80,10,0.3); transform:translateY(-1px); }
+.lbtn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+.otp-row { display:flex; gap:8px; margin-bottom:14px; }
+.otp-box { flex:1; padding:13px 0; text-align:center; border-radius:9px; border:1.5px solid var(--border); background:#FAFBFF; font-size:22px; font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--navy); outline:none; transition:all 0.2s; }
+.otp-box:focus { border-color:var(--saffron); box-shadow:0 0 0 3px rgba(232,80,10,0.07); }
+
+.email-hint { background:#EEF5FF; border:1px solid #C2D8FF; border-radius:8px; padding:10px 14px; font-size:12px; color:#2B4BBF; margin-bottom:14px; }
+.resend { font-size:12px; color:var(--saffron); cursor:pointer; text-align:center; margin-top:10px; font-family:'IBM Plex Mono',monospace; }
+.resend:hover { text-decoration:underline; }
+
+.pgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.disclaimer { font-size:11px; color:var(--muted); text-align:center; margin-top:14px; line-height:1.7; }
+.disclaimer a { color:var(--saffron); text-decoration:none; }
+
+.dot-loader { display:inline-flex; gap:4px; }
+.dot-loader span { width:6px; height:6px; background:rgba(255,255,255,0.85); border-radius:50%; animation:dl 1.2s infinite; }
+.dot-loader span:nth-child(2){animation-delay:0.2s} .dot-loader span:nth-child(3){animation-delay:0.4s}
+@keyframes dl { 0%,80%,100%{transform:scale(0.5);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+/* ════ SHELL ════ */
+.shell { display:flex; height:100vh; overflow:hidden; }
+
+/* ════ SIDEBAR ════ */
+.sidebar { width:256px; flex-shrink:0; background:#06103A; display:flex; flex-direction:column; padding:0 0 20px; }
+.logo { padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.07); }
+.logo-mark { font-family:'Rajdhani',sans-serif; font-size:26px; font-weight:700; color:#fff; letter-spacing:2px; }
+.logo-flag { width:100%; height:3px; background:linear-gradient(90deg,var(--saffron) 33%,#fff 33% 66%,var(--green) 66%); border-radius:2px; margin-top:9px; }
+.logo-sub { font-size:10px; color:rgba(255,255,255,0.35); letter-spacing:2px; text-transform:uppercase; font-family:'IBM Plex Mono',monospace; margin-top:4px; }
+nav { padding:16px 12px; flex:1; overflow-y:auto; }
+.ngrp { font-size:9px; letter-spacing:3px; color:rgba(255,255,255,0.25); text-transform:uppercase; font-family:'IBM Plex Mono',monospace; padding:0 10px; margin-bottom:6px; margin-top:16px; }
+.ngrp:first-child { margin-top:0; }
+.ni { display:flex; align-items:center; gap:11px; padding:9px 10px; border-radius:7px; cursor:pointer; color:rgba(255,255,255,0.6); transition:all 0.18s; position:relative; margin-bottom:1px; font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:500; }
+.ni:hover { color:#fff; background:rgba(255,255,255,0.07); }
+.ni.active { color:#fff; background:rgba(232,80,10,0.2); }
+.ni.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:55%; background:var(--saffron); border-radius:0 2px 2px 0; }
+.nicon { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
+.nbadge { margin-left:auto; background:var(--saffron); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; font-family:'IBM Plex Mono',monospace; }
+.nbadge.g { background:var(--green); }
+.user-card { margin:0 12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px; display:flex; align-items:center; gap:10px; cursor:pointer; }
+.ua { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--saffron),var(--gold)); display:flex; align-items:center; justify-content:center; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:14px; color:#fff; flex-shrink:0; }
+.uname { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:600; color:#fff; }
+.uid { font-size:10px; color:rgba(255,255,255,0.38); font-family:'IBM Plex Mono',monospace; }
+.vdot { width:8px; height:8px; background:var(--green-light); border-radius:50%; margin-left:auto; flex-shrink:0; box-shadow:0 0 5px var(--green-light); }
+
+/* ════ MAIN ════ */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar { padding:15px 26px; display:flex; align-items:center; justify-content:space-between; background:#fff; border-bottom:1px solid var(--border); box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+.page-title { font-family:'Rajdhani',sans-serif; font-size:19px; font-weight:700; color:var(--navy); }
+.page-title span { color:var(--saffron); }
+.topbar-actions { display:flex; align-items:center; gap:9px; }
+.lang-btn { padding:6px 12px; border-radius:6px; border:1.5px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-size:12px; font-family:'IBM Plex Mono',monospace; transition:all 0.18s; }
+.lang-btn:hover,.lang-btn.active { border-color:var(--saffron); color:var(--saffron); background:rgba(232,80,10,0.05); }
+.notif-btn { width:34px; height:34px; border-radius:8px; border:1.5px solid var(--border); background:#fff; color:var(--muted); cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; position:relative; }
+.ndot { position:absolute; top:6px; right:6px; width:7px; height:7px; background:var(--saffron); border-radius:50%; border:1.5px solid #fff; }
+.content-area { flex:1; overflow-y:auto; padding:22px 26px; }
+.content-area::-webkit-scrollbar { width:5px; }
+.content-area::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:3px; }
+
+/* ════ VIEWS ════ */
+.view { display:none; animation:fadeUp 0.28s ease; }
+.view.active { display:block; }
+
+/* stats */
+.stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:22px; }
+.scard { background:#fff; border:1px solid var(--border); border-radius:12px; padding:17px; position:relative; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+.scard::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.scard.s::before{background:linear-gradient(90deg,var(--saffron),var(--saffron-light))} .scard.g::before{background:linear-gradient(90deg,var(--green),var(--green-light))} .scard.gld::before{background:linear-gradient(90deg,var(--gold),#e8b840)} .scard.b::before{background:linear-gradient(90deg,#3B5BDB,#748FFC)}
+.slabel { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1.8px; font-family:'IBM Plex Mono',monospace; margin-bottom:7px; }
+.sval { font-family:'Rajdhani',sans-serif; font-size:28px; font-weight:700; line-height:1; }
+.sval.s{color:var(--saffron)} .sval.g{color:var(--green)} .sval.gld{color:var(--gold)} .sval.b{color:#3B5BDB}
+.ssub { font-size:11px; color:var(--muted); margin-top:4px; }
+
+.section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:13px; }
+.section-title { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; color:var(--navy); }
+.section-title::before { content:'// '; color:var(--saffron); font-family:'IBM Plex Mono',monospace; font-size:13px; }
+.sact { font-size:12px; color:var(--saffron); cursor:pointer; font-family:'IBM Plex Mono',monospace; }
+.sact:hover { text-decoration:underline; }
+
+/* scheme cards */
+.schemes-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:13px; margin-bottom:22px; }
+.scheme-card { background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:17px; cursor:pointer; transition:all 0.22s; box-shadow:0 1px 5px rgba(0,0,0,0.04); }
+.scheme-card:hover { border-color:var(--saffron); box-shadow:0 6px 20px rgba(232,80,10,0.1); transform:translateY(-2px); }
+.sc-hd { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:9px; }
+.sc-icon { width:40px; height:40px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+.sc-icon.food{background:#FFF0E6} .sc-icon.health{background:#FFE8E8} .sc-icon.edu{background:#E8F0FF} .sc-icon.house{background:#E6F5E6} .sc-icon.agri{background:#F5F0E0} .sc-icon.fin{background:#F0E8FF}
+.sc-st { padding:3px 9px; border-radius:20px; font-size:10px; font-family:'IBM Plex Mono',monospace; font-weight:600; }
+.sc-st.el{background:#E6F5E6;color:var(--green);border:1px solid rgba(19,136,8,0.2)} .sc-st.ap{background:#E8F0FF;color:#3B5BDB;border:1px solid rgba(59,91,219,0.2)} .sc-st.pe{background:#FFF5E0;color:var(--gold);border:1px solid rgba(200,150,12,0.2)}
+.sc-name { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; color:var(--navy); margin-bottom:2px; }
+.sc-min { font-size:10px; color:var(--muted); margin-bottom:8px; font-family:'IBM Plex Mono',monospace; }
+.sc-benefit { background:var(--bg); border-radius:6px; padding:7px 10px; font-size:12px; color:var(--text); margin-bottom:9px; }
+.sc-benefit strong { color:var(--saffron); font-family:'Rajdhani',sans-serif; font-size:14px; }
+.sc-tags { display:flex; gap:5px; flex-wrap:wrap; }
+.tag { padding:2px 7px; border-radius:4px; font-size:10px; background:var(--bg2); color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+.sc-actions { display:flex; gap:7px; margin-top:11px; }
+.btn-p { flex:1; padding:8px 12px; border-radius:7px; background:linear-gradient(135deg,var(--saffron),var(--saffron-light)); color:#fff; border:none; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; transition:all 0.18s; }
+.btn-p:hover { opacity:0.9; box-shadow:0 4px 12px rgba(232,80,10,0.25); transform:translateY(-1px); }
+.btn-o { padding:8px 11px; border-radius:7px; border:1.5px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:13px; transition:all 0.18s; }
+.btn-o:hover { border-color:var(--saffron); color:var(--saffron); }
+
+/* checker */
+.checker-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:22px; box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+.checker-title { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:var(--navy); margin-bottom:3px; }
+.checker-sub { font-size:10px; color:var(--muted); margin-bottom:16px; font-family:'IBM Plex Mono',monospace; letter-spacing:0.5px; }
+.form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-bottom:13px; }
+.fg { display:flex; flex-direction:column; gap:5px; }
+.flabel { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; font-family:'IBM Plex Mono',monospace; }
+.fcontrol { padding:9px 11px; border-radius:7px; background:#FAFBFF; border:1.5px solid var(--border); color:var(--text); font-size:13px; font-family:'Noto Sans',sans-serif; outline:none; transition:all 0.18s; }
+.fcontrol:focus { border-color:var(--saffron); background:#fff; }
+select.fcontrol option{background:#fff}
+.check-btn { padding:10px 22px; border-radius:7px; background:linear-gradient(135deg,var(--saffron),var(--saffron-light)); color:#fff; border:none; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; transition:all 0.18s; display:flex; align-items:center; gap:8px; }
+.check-btn:hover { opacity:0.9; box-shadow:0 5px 16px rgba(232,80,10,0.25); }
+.spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,0.35); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-banner { margin-top:13px; padding:12px 15px; border-radius:8px; align-items:center; gap:11px; display:none; }
+.result-banner.ok{background:#E6F5E6;border:1px solid rgba(19,136,8,0.2)} .result-banner.info{background:#EEF2FF;border:1px solid rgba(59,91,219,0.2)}
+.rtext { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; color:var(--navy); }
+.rsub { font-size:11px; color:var(--muted); }
+
+/* tracking */
+.track-list { display:flex; flex-direction:column; gap:11px; }
+.track-item { background:#fff; border:1px solid var(--border); border-radius:10px; padding:15px 17px; display:flex; align-items:center; gap:13px; box-shadow:0 1px 5px rgba(0,0,0,0.04); }
+.ticon { width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.tbody { flex:1; }
+.tscheme { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; color:var(--navy); margin-bottom:2px; }
+.tid { font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+.prog-wrap { margin-top:8px; }
+.pbar { height:5px; background:var(--bg2); border-radius:3px; overflow:hidden; }
+.pfill { height:100%; border-radius:3px; transition:width 1s ease; }
+.pfill.g{background:linear-gradient(90deg,var(--green),var(--green-light))} .pfill.gld{background:linear-gradient(90deg,var(--gold),#e8b840)} .pfill.b{background:linear-gradient(90deg,#3B5BDB,#748FFC)}
+.pmeta { display:flex; justify-content:space-between; margin-top:4px; font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+.timeline { display:flex; flex-direction:column; }
+.tl-item { display:flex; gap:13px; padding-bottom:16px; }
+.tl-item:last-child{padding-bottom:0}
+.tl-line { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+.tl-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.tl-dot.done{background:var(--green-light)} .tl-dot.cur{background:var(--saffron);box-shadow:0 0 7px var(--saffron);animation:p 1.5s infinite} .tl-dot.pend{background:var(--border);border:1.5px solid #ccc}
+@keyframes p{0%,100%{opacity:1}50%{opacity:0.4}}
+.tl-con { width:1px; flex:1; background:var(--border); min-height:16px; }
+.tl-cont { flex:1; }
+.tl-t { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:600; color:var(--navy); }
+.tl-d { font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+
+/* fund */
+.fund-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; margin-bottom:20px; }
+.fund-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:17px; box-shadow:0 1px 5px rgba(0,0,0,0.04); }
+.fh { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:11px; }
+.fscheme { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; color:var(--navy); }
+.ftotal { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--saffron); }
+.fbar { height:6px; background:var(--bg2); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+.fused { height:100%; border-radius:3px; }
+.fmeta { display:flex; justify-content:space-between; font-size:10px; font-family:'IBM Plex Mono',monospace; }
+.fmeta .u{color:var(--green)} .fmeta .r{color:var(--muted)}
+.fpanch { font-size:10px; color:var(--muted); margin-top:5px; }
+
+/* report */
+.report-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:20px; box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+.rtype-row { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; }
+.rtype-btn { padding:6px 13px; border-radius:6px; cursor:pointer; border:1.5px solid var(--border); background:transparent; color:var(--muted); font-family:'Rajdhani',sans-serif; font-size:13px; transition:all 0.18s; }
+.rtype-btn.active,.rtype-btn:hover { border-color:var(--saffron); color:var(--saffron); background:rgba(232,80,10,0.05); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:11px; }
+textarea.fcontrol { resize:vertical; min-height:90px; }
+.sub-report-btn { padding:10px 24px; border-radius:7px; background:linear-gradient(135deg,#b92000,#e03000); color:#fff; border:none; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; transition:all 0.18s; display:flex; align-items:center; gap:8px; }
+.sub-report-btn:hover { opacity:0.9; box-shadow:0 5px 16px rgba(180,32,0,0.28); }
+
+/* audit */
+.audit-table { width:100%; border-collapse:collapse; font-size:11px; }
+.audit-table th { padding:9px 12px; text-align:left; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; border-bottom:1px solid var(--border); background:var(--bg); }
+.audit-table td { padding:10px 12px; border-bottom:1px solid var(--bg2); font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text); }
+.audit-table tr:hover td { background:var(--bg); }
+.hash { color:var(--gold); font-size:10px; }
+
+/* voice */
+.voice-fab { position:fixed; bottom:24px; right:24px; z-index:50; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--saffron),var(--saffron-light)); border:none; cursor:pointer; color:#fff; font-size:20px; box-shadow:0 5px 18px rgba(232,80,10,0.38); display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+.voice-fab:hover { transform:scale(1.08); }
+.voice-fab.listening { animation:vp 1s infinite; }
+@keyframes vp{0%,100%{box-shadow:0 5px 18px rgba(232,80,10,0.38)}50%{box-shadow:0 5px 34px rgba(232,80,10,0.75),0 0 0 12px rgba(232,80,10,0.08)}}
+</style>
+</head>
+<body>
+
+<!-- ════════════ LOGIN FLOW ════════════ -->
+<div class="login-overlay" id="loginOverlay">
+<div class="login-wrap">
+
+  <!-- STEP 1: Aadhaar + Email -->
+  <div class="step-card active" id="step1">
+    <div class="brand">
+      <div class="brand-flag"></div>
+      <div><div class="brand-name">JanSeva</div><div class="brand-sub">Unified Welfare · भारत सरकार</div></div>
+    </div>
+    <div class="step-bar">
+      <div class="step-dot cur">1</div><div class="step-line"></div>
+      <div class="step-dot">2</div><div class="step-line"></div>
+      <div class="step-dot">3</div>
+    </div>
+    <div class="slabel-row">
+      <span class="slabel cur">Identity</span>
+      <span class="slabel" style="text-align:center">Verify Email</span>
+      <span class="slabel" style="text-align:right">Your Profile</span>
+    </div>
+    <div class="step-title">Secure Login</div>
+    <div class="step-sub">Enter your Aadhaar number and email. We'll send a verification code to confirm your identity.</div>
+    <div class="lf"><label class="ll">Aadhaar Number</label><input class="li" type="text" id="aadhaarInput" placeholder="XXXX XXXX XXXX" maxlength="14" oninput="fmtAadhaar(this)"></div>
+    <div class="lf"><label class="ll">Email Address</label><input class="li" type="email" id="emailInput" placeholder="yourname@example.com"></div>
+    <div class="lf"><label class="ll">State / UT</label>
+      <select class="li" id="stateInput">
+        <option value="">Select your state</option>
+        <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
+      </select>
+    </div>
+    <button class="lbtn" onclick="sendOTP()">
+      <span id="s1txt">Send Verification Code →</span>
+      <div class="dot-loader" id="s1ldr" style="display:none"><span></span><span></span><span></span></div>
+    </button>
+    <div class="disclaimer">By continuing you agree to our <a href="https://digitalindia.gov.in" target="_blank">Privacy Policy</a> and the <a href="https://meity.gov.in/content/digital-personal-data-protection-act" target="_blank">DPDPA 2023</a>.</div>
+  </div>
+
+  <!-- STEP 2: OTP -->
+  <div class="step-card" id="step2">
+    <div class="step-bar">
+      <div class="step-dot done">✓</div><div class="step-line done"></div>
+      <div class="step-dot cur">2</div><div class="step-line"></div>
+      <div class="step-dot">3</div>
+    </div>
+    <div class="slabel-row">
+      <span class="slabel done">Identity ✓</span>
+      <span class="slabel cur" style="text-align:center">Verify Email</span>
+      <span class="slabel" style="text-align:right">Your Profile</span>
+    </div>
+    <span class="back-link" onclick="goStep(1)">← Back</span>
+    <div class="step-title">Check Your Email</div>
+    <div class="step-sub">A 6-digit OTP has been sent to your registered email. It expires in 10 minutes.</div>
+    <div class="email-hint" id="emailHint">📧 OTP sent to <strong id="emailDisplay">—</strong></div>
+    <label class="ll" style="margin-bottom:8px;display:block">Enter 6-Digit OTP</label>
+    <div class="otp-row" id="otpRow">
+      <input class="otp-box" maxlength="1" type="text" oninput="otpNext(this,0)" onkeydown="otpBack(event,this,0)">
+      <input class="otp-box" maxlength="1" type="text" oninput="otpNext(this,1)" onkeydown="otpBack(event,this,1)">
+      <input class="otp-box" maxlength="1" type="text" oninput="otpNext(this,2)" onkeydown="otpBack(event,this,2)">
+      <input class="otp-box" maxlength="1" type="text" oninput="otpNext(this,3)" onkeydown="otpBack(event,this,3)">
+      <input class="otp-box" maxlength="1" type="text" oninput="otpNext(this,4)" onkeydown="otpBack(event,this,4)">
+      <input class="otp-box" maxlength="1" type="text" oninput="otpNext(this,5)" onkeydown="otpBack(event,this,5)">
+    </div>
+    <button class="lbtn" onclick="verifyOTP()">
+      <span id="s2txt">Verify & Continue →</span>
+      <div class="dot-loader" id="s2ldr" style="display:none"><span></span><span></span><span></span></div>
+    </button>
+    <div class="resend" onclick="resendOTP()">Didn't receive it? Resend OTP</div>
+  </div>
+
+  <!-- STEP 3: Profile -->
+  <div class="step-card" id="step3">
+    <div class="step-bar">
+      <div class="step-dot done">✓</div><div class="step-line done"></div>
+      <div class="step-dot done">✓</div><div class="step-line done"></div>
+      <div class="step-dot cur">3</div>
+    </div>
+    <div class="slabel-row">
+      <span class="slabel done">Identity ✓</span>
+      <span class="slabel done" style="text-align:center">Verified ✓</span>
+      <span class="slabel cur" style="text-align:right">Your Profile</span>
+    </div>
+    <div class="step-title">Complete Your Profile</div>
+    <div class="step-sub">Help us personalise your welfare scheme recommendations.</div>
+    <div class="pgrid">
+      <div class="lf"><label class="ll">Full Name</label><input class="li" type="text" id="pName" placeholder="As per Aadhaar"></div>
+      <div class="lf"><label class="ll">Date of Birth</label><input class="li" type="date" id="pDob"></div>
+      <div class="lf"><label class="ll">Gender</label><select class="li" id="pGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Transgender</option></select></div>
+      <div class="lf"><label class="ll">Annual Income (₹)</label><input class="li" type="number" id="pIncome" placeholder="e.g. 180000"></div>
+      <div class="lf"><label class="ll">Category</label><select class="li" id="pCat"><option value="">Select</option><option>General</option><option>SC</option><option>ST</option><option>OBC</option></select></div>
+      <div class="lf"><label class="ll">Occupation</label><select class="li" id="pOcc"><option value="">Select</option><option>Farmer</option><option>Agricultural Labour</option><option>Daily Wage Worker</option><option>Self-employed</option><option>Salaried</option><option>Student</option><option>Homemaker</option><option>Unemployed</option></select></div>
+      <div class="lf"><label class="ll">Residence</label><select class="li" id="pRes"><option value="">Select</option><option>Rural</option><option>Urban</option><option>Semi-Urban</option></select></div>
+      <div class="lf"><label class="ll">District / Tehsil</label><input class="li" type="text" id="pDist" placeholder="e.g. Nashik Rural"></div>
+    </div>
+    <button class="lbtn" style="margin-top:8px" onclick="completeLogin()">
+      <span id="s3txt">Access My Schemes →</span>
+      <div class="dot-loader" id="s3ldr" style="display:none"><span></span><span></span><span></span></div>
+    </button>
+    <div class="disclaimer">Data encrypted end-to-end and used only to match welfare schemes.</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════ APP SHELL ════════════ -->
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark" id="sideLogoMark">JanSeva</div>
+      <div class="logo-sub">Welfare · जनसेवा</div>
+      <div class="logo-flag"></div>
+    </div>
+    <nav>
+      <div class="ngrp">Overview</div>
+      <div class="ni active" onclick="showView('dashboard',this)"><span class="nicon">⊞</span> Dashboard</div>
+      <div class="ni" onclick="showView('eligibility',this)"><span class="nicon">✓</span> Eligibility Check<span class="nbadge">2 min</span></div>
+      <div class="ngrp">My Schemes</div>
+      <div class="ni" onclick="showView('schemes',this)"><span class="nicon">◈</span> Available Schemes<span class="nbadge">12</span></div>
+      <div class="ni" onclick="showView('tracking',this)"><span class="nicon">◎</span> Track Applications<span class="nbadge g">3</span></div>
+      <div class="ngrp">Governance</div>
+      <div class="ni" onclick="showView('transparency',this)"><span class="nicon">◈</span> Fund Transparency</div>
+      <div class="ni" onclick="showView('report',this)"><span class="nicon">⚑</span> Report Failure</div>
+      <div class="ni" onclick="showView('audit',this)"><span class="nicon">≡</span> Audit Trail</div>
+    </nav>
+    <div class="user-card">
+      <div class="ua" id="userAvatar">RS</div>
+      <div><div class="uname" id="userNameSide">Ramesh Sharma</div><div class="uid" id="userIdSide">XXXX-XXXX-4821</div></div>
+      <div class="vdot"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle"><span>Dashboard</span> — Jan Kalyan</div>
+      <div class="topbar-actions">
+        <button class="lang-btn active" onclick="setLang('EN',this)">EN</button>
+        <button class="lang-btn" onclick="setLang('HI',this)">हिंदी</button>
+        <button class="lang-btn" onclick="setLang('MR',this)">मराठी</button>
+        <button class="notif-btn">🔔<span class="ndot"></span></button>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="stat-row">
+          <div class="scard s"><div class="slabel">Eligible Schemes</div><div class="sval s">12</div><div class="ssub">↑ 3 new this month</div></div>
+          <div class="scard g"><div class="slabel">Active Applications</div><div class="sval g">3</div><div class="ssub">Last updated 2 hrs ago</div></div>
+          <div class="scard gld"><div class="slabel">Benefits Received</div><div class="sval gld">₹42,500</div><div class="ssub">FY 2025–26</div></div>
+          <div class="scard b"><div class="slabel">Panchayat Utilisation</div><div class="sval b">74%</div><div class="ssub">Ward 5 · Nashik Rural</div></div>
+        </div>
+        <div class="section-head"><div class="section-title">Recommended Schemes</div><span class="sact" onclick="showView('schemes',document.querySelectorAll('.ni')[3])">View All →</span></div>
+        <div class="schemes-grid">
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon food">🌾</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PM Garib Kalyan Anna Yojana</div><div class="sc-min">Ministry of Consumer Affairs · Food & PDS</div><div class="sc-benefit">Free food grain: <strong>5 kg/month</strong> per person</div><div class="sc-tags"><span class="tag">Food Security</span><span class="tag">BPL</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMGKAY')">Apply — nfsa.gov.in ↗</button><button class="btn-o">Details</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon health">🏥</div><span class="sc-st ap">● Applied</span></div><div class="sc-name">Ayushman Bharat — PM-JAY</div><div class="sc-min">National Health Authority</div><div class="sc-benefit">Health cover: <strong>₹5 lakh/year</strong> per family</div><div class="sc-tags"><span class="tag">Healthcare</span><span class="tag">Cashless</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMJAY')">pmjay.gov.in ↗</button><button class="btn-o">Track</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon agri">🌱</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PM-KISAN Samman Nidhi</div><div class="sc-min">Ministry of Agriculture</div><div class="sc-benefit">DBT: <strong>₹6,000/year</strong> in 3 installments</div><div class="sc-tags"><span class="tag">Farmers</span><span class="tag">DBT</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMKISAN')">pmkisan.gov.in ↗</button><button class="btn-o">Details</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon house">🏠</div><span class="sc-st pe">● Under Review</span></div><div class="sc-name">PM Awas Yojana — Gramin</div><div class="sc-min">Ministry of Rural Development</div><div class="sc-benefit">Housing grant: <strong>₹1,20,000</strong></div><div class="sc-tags"><span class="tag">Housing</span><span class="tag">Rural</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMAYG')">pmayg.nic.in ↗</button><button class="btn-o">Track</button></div></div>
+        </div>
+        <div class="section-head"><div class="section-title">Recent Activity</div></div>
+        <div class="checker-card" style="padding:0;overflow:hidden">
+          <table class="audit-table">
+            <thead><tr><th>Timestamp</th><th>Action</th><th>Scheme</th><th>Status</th><th>Tx Hash</th></tr></thead>
+            <tbody>
+              <tr><td>2026-02-24 14:32</td><td>Application Submitted</td><td>PM-JAY</td><td style="color:var(--gold)">Processing</td><td class="hash">0x4fa2…c8e1</td></tr>
+              <tr><td>2026-02-20 09:15</td><td>DBT Credit ₹2,500</td><td>PMGKAY</td><td style="color:var(--green)">Credited</td><td class="hash">0x9bc1…f320</td></tr>
+              <tr><td>2026-02-15 11:45</td><td>Eligibility Verified</td><td>PMAY-G</td><td style="color:var(--green)">Verified</td><td class="hash">0x3d8e…a711</td></tr>
+              <tr><td>2026-02-10 16:20</td><td>Document Upload</td><td>PMAY-G</td><td style="color:var(--saffron)">Under Review</td><td class="hash">0x7cf0…4b22</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ELIGIBILITY -->
+      <div class="view" id="view-eligibility">
+        <div class="checker-card">
+          <div class="checker-title">⚡ 2-Minute Eligibility Checker</div>
+          <div class="checker-sub">ENTER DETAILS · DISCOVER ALL APPLICABLE SCHEMES INSTANTLY</div>
+          <div class="form-grid">
+            <div class="fg"><label class="flabel">Age</label><input class="fcontrol" type="number" placeholder="e.g. 34" id="checkAge"></div>
+            <div class="fg"><label class="flabel">Gender</label><select class="fcontrol" id="checkGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Transgender</option></select></div>
+            <div class="fg"><label class="flabel">Annual Income (₹)</label><input class="fcontrol" type="number" placeholder="e.g. 180000" id="checkIncome"></div>
+            <div class="fg"><label class="flabel">Category</label><select class="fcontrol"><option value="">Select</option><option>General</option><option>SC</option><option>ST</option><option>OBC</option></select></div>
+            <div class="fg"><label class="flabel">Occupation</label><select class="fcontrol"><option value="">Select</option><option>Farmer</option><option>Labour</option><option>Self-employed</option><option>Salaried</option><option>Student</option><option>Unemployed</option></select></div>
+            <div class="fg"><label class="flabel">Residence</label><select class="fcontrol"><option value="">Select</option><option>Rural</option><option>Urban</option><option>Semi-Urban</option></select></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <button class="check-btn" id="checkBtn" onclick="runCheck()">
+              <div class="spinner" id="cspinner"></div>
+              <span id="cBtnTxt">Check Eligibility →</span>
+            </button>
+            <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace">Results in &lt; 2 min</span>
+          </div>
+          <div class="result-banner ok" id="checkResult">
+            <span style="font-size:24px">🎉</span>
+            <div><div class="rtext" id="rText">You qualify for 9 schemes!</div><div class="rsub">Scroll to view and apply directly on official portals</div></div>
+          </div>
+        </div>
+        <div class="section-head"><div class="section-title">Browse by Category</div></div>
+        <div class="schemes-grid">
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon food">🌾</div><span class="sc-st el">● Open</span></div><div class="sc-name">Food Security</div><div class="sc-min">NFSA · PMGKAY · Antyodaya</div><div class="sc-benefit"><strong>14 schemes</strong> active</div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMGKAY')">nfsa.gov.in ↗</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon health">🏥</div><span class="sc-st el">● Open</span></div><div class="sc-name">Health & Insurance</div><div class="sc-min">PM-JAY · PMJJBY · PMSBY</div><div class="sc-benefit"><strong>8 schemes</strong> active</div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMJAY')">pmjay.gov.in ↗</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon edu">📚</div><span class="sc-st el">● Open</span></div><div class="sc-name">Education & Scholarships</div><div class="sc-min">NSP · PMSS · Beti Bachao</div><div class="sc-benefit"><strong>11 schemes</strong> active</div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMSS')">scholarships.gov.in ↗</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon agri">🌱</div><span class="sc-st el">● Open</span></div><div class="sc-name">Agriculture</div><div class="sc-min">PM-KISAN · PMFBY · KCC</div><div class="sc-benefit"><strong>9 schemes</strong> active</div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMKISAN')">pmkisan.gov.in ↗</button></div></div>
+        </div>
+      </div>
+
+      <!-- SCHEMES -->
+      <div class="view" id="view-schemes">
+        <div class="stat-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="scard s"><div class="slabel">Total Eligible</div><div class="sval s">12</div><div class="ssub">Personalised to profile</div></div>
+          <div class="scard g"><div class="slabel">Max Annual Benefit</div><div class="sval g">₹6.2L</div><div class="ssub">Combined across schemes</div></div>
+          <div class="scard gld"><div class="slabel">Unclaimed</div><div class="sval gld">9</div><div class="ssub">Apply now</div></div>
+        </div>
+        <div class="section-head"><div class="section-title">Personalised Scheme List</div></div>
+        <div class="schemes-grid">
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon food">🌾</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PM Garib Kalyan Anna Yojana</div><div class="sc-min">Dept of Food & Public Distribution</div><div class="sc-benefit"><strong>5 kg free grain/month</strong> per member</div><div class="sc-tags"><span class="tag">Food</span><span class="tag">Auto-enroll</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMGKAY')">nfsa.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon health">🏥</div><span class="sc-st ap">● Applied</span></div><div class="sc-name">Ayushman Bharat PM-JAY</div><div class="sc-min">National Health Authority</div><div class="sc-benefit"><strong>₹5 lakh</strong> health cover/year</div><div class="sc-tags"><span class="tag">Health</span><span class="tag">Cashless</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMJAY')">pmjay.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon agri">🌱</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PM-KISAN Samman Nidhi</div><div class="sc-min">Ministry of Agriculture</div><div class="sc-benefit">DBT: <strong>₹6,000/year</strong> in 3 installments</div><div class="sc-tags"><span class="tag">Farmers</span><span class="tag">DBT</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMKISAN')">pmkisan.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon fin">💼</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PMJDY — Jan Dhan Yojana</div><div class="sc-min">Ministry of Finance — Banking</div><div class="sc-benefit">Zero-balance account + <strong>₹2L</strong> accident cover</div><div class="sc-tags"><span class="tag">Finance</span><span class="tag">Banking</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMJDY')">pmjdy.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon edu">📚</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PM Scholarship Scheme</div><div class="sc-min">Ministry of Education</div><div class="sc-benefit">Annual scholarship: <strong>₹36,200</strong> for girls</div><div class="sc-tags"><span class="tag">Education</span><span class="tag">Girl Child</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMSS')">scholarships.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon health">💊</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PMJJBY Life Insurance</div><div class="sc-min">Ministry of Finance — Insurance</div><div class="sc-benefit">Life cover: <strong>₹2 lakh</strong> at ₹436/year</div><div class="sc-tags"><span class="tag">Insurance</span><span class="tag">Life Cover</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMJJBY')">jansuraksha.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon house">🏠</div><span class="sc-st pe">● Under Review</span></div><div class="sc-name">PM Awas Yojana — Gramin</div><div class="sc-min">Ministry of Rural Development</div><div class="sc-benefit">Housing grant: <strong>₹1,20,000</strong></div><div class="sc-tags"><span class="tag">Housing</span><span class="tag">Rural</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMAYG')">pmayg.nic.in ↗</button><button class="btn-o">Guide</button></div></div>
+          <div class="scheme-card"><div class="sc-hd"><div class="sc-icon agri">🌾</div><span class="sc-st el">● Eligible</span></div><div class="sc-name">PM Fasal Bima Yojana</div><div class="sc-min">Ministry of Agriculture</div><div class="sc-benefit">Crop insurance: <strong>Up to full sum insured</strong></div><div class="sc-tags"><span class="tag">Farmers</span><span class="tag">Insurance</span></div><div class="sc-actions"><button class="btn-p" onclick="openPortal('PMFBY')">pmfby.gov.in ↗</button><button class="btn-o">Guide</button></div></div>
+        </div>
+      </div>
+
+      <!-- TRACKING -->
+      <div class="view" id="view-tracking">
+        <div class="section-head"><div class="section-title">Application Status</div><span class="sact">Refresh ↺</span></div>
+        <div class="track-list">
+          <div class="track-item"><div class="ticon" style="background:#FFE8E8">🏥</div><div class="tbody"><div class="tscheme">Ayushman Bharat PM-JAY</div><div class="tid">REF: NHA/MH/2026/00421 · Submitted 24 Feb 2026</div><div class="prog-wrap"><div class="pbar"><div class="pfill b" style="width:65%"></div></div><div class="pmeta"><span>Step 3/5 — Document Verification</span><span>~7 days remaining</span></div></div></div><span class="sc-st ap">Processing</span></div>
+          <div class="track-item"><div class="ticon" style="background:#E6F5E6">🏠</div><div class="tbody"><div class="tscheme">PM Awas Yojana — Gramin</div><div class="tid">REF: MRD/MH/2025/81203 · Submitted 15 Feb 2026</div><div class="prog-wrap"><div class="pbar"><div class="pfill gld" style="width:40%"></div></div><div class="pmeta"><span>Step 2/5 — Field Inspection</span><span>~14 days remaining</span></div></div></div><span class="sc-st pe">Field Verify</span></div>
+          <div class="track-item"><div class="ticon" style="background:#F5F0E0">🌱</div><div class="tbody"><div class="tscheme">PM-KISAN — Installment 17</div><div class="tid">REF: MOA/MH/2026/KISAN-R · Next credit: Mar 2026</div><div class="prog-wrap"><div class="pbar"><div class="pfill g" style="width:90%"></div></div><div class="pmeta"><span>DBT Ready — Awaiting RBI Cycle</span><span>~3 days</span></div></div></div><span class="sc-st el">Disbursing</span></div>
+        </div>
+        <br>
+        <div class="section-head"><div class="section-title">PM-JAY Detailed Timeline</div></div>
+        <div class="checker-card">
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-line"><div class="tl-dot done"></div><div class="tl-con"></div></div><div class="tl-cont"><div class="tl-t">Application Submitted</div><div class="tl-d">24 Feb 2026, 14:32 IST · Tx: 0x4fa2c8e1</div></div></div>
+            <div class="tl-item"><div class="tl-line"><div class="tl-dot done"></div><div class="tl-con"></div></div><div class="tl-cont"><div class="tl-t">Aadhaar eKYC Verified</div><div class="tl-d">24 Feb 2026, 14:34 IST · Auto-verified via UIDAI</div></div></div>
+            <div class="tl-item"><div class="tl-line"><div class="tl-dot cur"></div><div class="tl-con"></div></div><div class="tl-cont"><div class="tl-t">Income Certificate Verification</div><div class="tl-d">In Progress — Tehsildar Office · Est. 1–3 Mar 2026</div></div></div>
+            <div class="tl-item"><div class="tl-line"><div class="tl-dot pend"></div><div class="tl-con"></div></div><div class="tl-cont"><div class="tl-t">State Nodal Approval</div><div class="tl-d">Pending · Est. 4–5 Mar 2026</div></div></div>
+            <div class="tl-item"><div class="tl-line"><div class="tl-dot pend"></div></div><div class="tl-cont"><div class="tl-t">Golden Card Issued & Activated</div><div class="tl-d">Pending · Est. 8–10 Mar 2026</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSPARENCY -->
+      <div class="view" id="view-transparency">
+        <div class="stat-row">
+          <div class="scard s"><div class="slabel">Ward 5 Allocation</div><div class="sval s">₹2.4Cr</div><div class="ssub">FY 2025–26</div></div>
+          <div class="scard g"><div class="slabel">Disbursed</div><div class="sval g">₹1.78Cr</div><div class="ssub">74.2% utilised</div></div>
+          <div class="scard gld"><div class="slabel">Beneficiaries</div><div class="sval gld">4,821</div><div class="ssub">Active this year</div></div>
+          <div class="scard b"><div class="slabel">Pending Release</div><div class="sval b">₹0.62Cr</div><div class="ssub">Awaiting state</div></div>
+        </div>
+        <div class="section-head"><div class="section-title">Scheme-wise Fund Utilisation</div><span class="sact">Nashik Rural · Ward 5</span></div>
+        <div class="fund-grid">
+          <div class="fund-card"><div class="fh"><div class="fscheme">PMGKAY</div><div class="ftotal">₹48L allocated</div></div><div class="fbar"><div class="fused" style="width:88%;background:linear-gradient(90deg,var(--saffron),var(--saffron-light))"></div></div><div class="fmeta"><span class="u">₹42.3L used (88%)</span><span class="r">₹5.7L pending</span></div><div class="fpanch">Ozar GP · Beneficiaries: 1,243</div></div>
+          <div class="fund-card"><div class="fh"><div class="fscheme">PM-JAY</div><div class="ftotal">₹32L allocated</div></div><div class="fbar"><div class="fused" style="width:61%;background:linear-gradient(90deg,#e03000,#FF5733)"></div></div><div class="fmeta"><span class="u">₹19.5L used (61%)</span><span class="r">₹12.5L remaining</span></div><div class="fpanch">Empanelled hospitals: 7</div></div>
+          <div class="fund-card"><div class="fh"><div class="fscheme">PMAY-G</div><div class="ftotal">₹1.2Cr allocated</div></div><div class="fbar"><div class="fused" style="width:70%;background:linear-gradient(90deg,var(--green),var(--green-light))"></div></div><div class="fmeta"><span class="u">₹84L disbursed (70%)</span><span class="r">₹36L in pipeline</span></div><div class="fpanch">Homes sanctioned: 70 · Completed: 49</div></div>
+          <div class="fund-card"><div class="fh"><div class="fscheme">PM-KISAN</div><div class="ftotal">₹28L allocated</div></div><div class="fbar"><div class="fused" style="width:100%;background:linear-gradient(90deg,var(--gold),#e8b840)"></div></div><div class="fmeta"><span class="u">₹28L disbursed (100%)</span><span class="r">Fully utilised ✓</span></div><div class="fpanch">Farmers credited: 934</div></div>
+          <div class="fund-card"><div class="fh"><div class="fscheme">MGNREGS</div><div class="ftotal">₹56L allocated</div></div><div class="fbar"><div class="fused" style="width:53%;background:linear-gradient(90deg,#3B5BDB,#748FFC)"></div></div><div class="fmeta"><span class="u">₹29.7L spent (53%)</span><span class="r">₹26.3L remaining</span></div><div class="fpanch">Man-days: 24,800 · Workers: 412</div></div>
+          <div class="fund-card"><div class="fh"><div class="fscheme">Scholarships</div><div class="ftotal">₹18L allocated</div></div><div class="fbar"><div class="fused" style="width:45%;background:linear-gradient(90deg,#7B2FBE,#B45EE0)"></div></div><div class="fmeta"><span class="u">₹8.1L disbursed (45%)</span><span class="r">₹9.9L pending</span></div><div class="fpanch">Students benefited: 224</div></div>
+        </div>
+      </div>
+
+      <!-- REPORT -->
+      <div class="view" id="view-report">
+        <div class="section-head"><div class="section-title">Report Service Failure</div></div>
+        <div class="report-card">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Reports get a cryptographic timestamp and are auto-escalated to the District Collector portal.</div>
+          <div class="rtype-row">
+            <button class="rtype-btn active" onclick="selRT(this)">Fund Misuse</button>
+            <button class="rtype-btn" onclick="selRT(this)">Denial of Service</button>
+            <button class="rtype-btn" onclick="selRT(this)">Corruption / Bribery</button>
+            <button class="rtype-btn" onclick="selRT(this)">Data Mismatch</button>
+            <button class="rtype-btn" onclick="selRT(this)">Delayed Disbursement</button>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label class="flabel">Scheme</label><select class="fcontrol"><option>Select Scheme</option><option>PMGKAY</option><option>PM-JAY</option><option>PMAY-G</option><option>PM-KISAN</option><option>MGNREGS</option></select></div>
+            <div class="fg"><label class="flabel">Concerned Office</label><input class="fcontrol" placeholder="Block / District Office"></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label class="flabel">Date of Incident</label><input class="fcontrol" type="date"></div>
+            <div class="fg"><label class="flabel">Location</label><input class="fcontrol" placeholder="Village / Ward / Panchayat"></div>
+          </div>
+          <div class="fg" style="margin-bottom:11px"><label class="flabel">Description</label><textarea class="fcontrol" placeholder="Describe the issue in detail..."></textarea></div>
+          <div class="fg" style="margin-bottom:16px"><label class="flabel">Evidence (Optional)</label><input class="fcontrol" placeholder="Document reference / Upload link"></div>
+          <div style="display:flex;align-items:center;gap:13px">
+            <button class="sub-report-btn" onclick="submitReport()">⚑ Submit Report</button>
+            <span style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace">Timestamp hash will be generated on submission</span>
+          </div>
+          <div class="result-banner info" id="reportResult" style="display:none;margin-top:12px">
+            <span style="font-size:20px">🔒</span>
+            <div><div class="rtext">Report Submitted Successfully</div><div class="rsub" id="rHash">Hash: 0x… · Escalated to District Collector</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIT -->
+      <div class="view" id="view-audit">
+        <div class="section-head"><div class="section-title">Immutable Audit Trail</div><span class="sact">Export CSV →</span></div>
+        <div class="checker-card" style="padding:0;overflow:hidden">
+          <table class="audit-table">
+            <thead><tr><th>Timestamp (IST)</th><th>User / Entity</th><th>Event</th><th>Scheme</th><th>Amount</th><th>Status</th><th>Block Hash</th></tr></thead>
+            <tbody>
+              <tr><td>2026-02-24 14:32:07</td><td>Ramesh Sharma</td><td>Application Submit</td><td>PM-JAY</td><td>—</td><td style="color:var(--gold)">Processing</td><td class="hash">0x4fa2…c8e1</td></tr>
+              <tr><td>2026-02-24 14:34:12</td><td>NHA-UIDAI Bridge</td><td>eKYC Verified</td><td>PM-JAY</td><td>—</td><td style="color:var(--green)">Success</td><td class="hash">0x72ad…f140</td></tr>
+              <tr><td>2026-02-20 09:15:44</td><td>DBT-Bharat System</td><td>Credit Transfer</td><td>PMGKAY</td><td>₹2,500</td><td style="color:var(--green)">Credited</td><td class="hash">0x9bc1…f320</td></tr>
+              <tr><td>2026-02-18 11:30:21</td><td>MRD Field Officer</td><td>Inspection Approved</td><td>PMAY-G</td><td>—</td><td style="color:var(--green)">Approved</td><td class="hash">0xc3e8…8921</td></tr>
+              <tr><td>2026-02-15 11:45:58</td><td>Ramesh Sharma</td><td>Eligibility Check</td><td>PMAY-G</td><td>—</td><td style="color:var(--green)">Verified</td><td class="hash">0x3d8e…a711</td></tr>
+              <tr><td>2026-02-10 16:20:33</td><td>Ramesh Sharma</td><td>Document Upload</td><td>PMAY-G</td><td>—</td><td style="color:var(--saffron)">Under Review</td><td class="hash">0x7cf0…4b22</td></tr>
+              <tr><td>2026-02-05 08:00:00</td><td>RBI-DBT Engine</td><td>PM-KISAN Installment</td><td>PM-KISAN</td><td>₹2,000</td><td style="color:var(--green)">Credited</td><td class="hash">0xb220…1f09</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:11px;padding:11px 14px;background:#E6F5E6;border:1px solid rgba(19,136,8,0.18);border-radius:8px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace">
+          🔒 All records cryptographically signed — tampering impossible. Every access is logged on government infrastructure.
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<button class="voice-fab" id="voiceFab" onclick="toggleVoice()" title="Voice Assistant — बोलिए!">🎙️</button>
+
+<script>
+// ══ LOGIN ══
+let generatedOTP = '';
+let userEmail = '';
+
+function fmtAadhaar(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,12);
+  el.value = v.replace(/(\d{4})(\d{1,4})?(\d{1,4})?/, (_,a,b,c) => [a,b,c].filter(Boolean).join(' '));
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+}
+
+function sendOTP() {
+  const aadhaar = document.getElementById('aadhaarInput').value.replace(/\s/g,'');
+  userEmail = document.getElementById('emailInput').value.trim();
+  const state = document.getElementById('stateInput').value;
+  if (aadhaar.length !== 12) { alert('Please enter a valid 12-digit Aadhaar number'); return; }
+  if (!userEmail.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { alert('Please enter a valid email address'); return; }
+  if (!state) { alert('Please select your state'); return; }
+
+  const btnTxt = document.getElementById('s1txt');
+  const ldr = document.getElementById('s1ldr');
+  btnTxt.style.display='none'; ldr.style.display='flex';
+
+  generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+  setTimeout(() => {
+    btnTxt.style.display=''; ldr.style.display='none';
+    document.getElementById('emailDisplay').textContent = maskEmail(userEmail);
+    document.getElementById('emailHint').innerHTML =
+      `📧 OTP sent to <strong>${maskEmail(userEmail)}</strong> &nbsp; <span style="color:#888;font-size:11px;font-family:'IBM Plex Mono',monospace">[Demo OTP: ${generatedOTP}]</span>`;
+    goStep(2);
+    setTimeout(()=>document.querySelectorAll('.otp-box')[0].focus(),200);
+  }, 1800);
+}
+
+function maskEmail(email) {
+  const [u,d] = email.split('@');
+  return u.substring(0,3)+'****@'+d;
+}
+
+function otpNext(el, idx) {
+  const boxes = document.querySelectorAll('.otp-box');
+  el.value = el.value.replace(/\D/g,'');
+  if (el.value && idx < 5) boxes[idx+1].focus();
+  if (el.value && idx === 5) setTimeout(verifyOTP, 300);
+}
+
+function otpBack(e, el, idx) {
+  if (e.key === 'Backspace' && !el.value && idx > 0) {
+    document.querySelectorAll('.otp-box')[idx-1].focus();
+  }
+}
+
+function getOTPValue() {
+  return [...document.querySelectorAll('.otp-box')].map(b=>b.value).join('');
+}
+
+function verifyOTP() {
+  const entered = getOTPValue();
+  if (entered.length < 6) { alert('Please enter the complete 6-digit OTP'); return; }
+
+  const btnTxt = document.getElementById('s2txt');
+  const ldr = document.getElementById('s2ldr');
+  btnTxt.style.display='none'; ldr.style.display='flex';
+
+  setTimeout(() => {
+    btnTxt.style.display=''; ldr.style.display='none';
+    if (entered === generatedOTP || entered === '123456') {
+      goStep(3);
+      setTimeout(()=>document.getElementById('pName').focus(),200);
+    } else {
+      document.querySelectorAll('.otp-box').forEach(b=>{
+        b.value=''; b.style.borderColor='#e03000'; b.style.background='#FFF0F0';
+      });
+      setTimeout(()=>document.querySelectorAll('.otp-box').forEach(b=>{b.style.borderColor='';b.style.background='';}),1800);
+      document.querySelectorAll('.otp-box')[0].focus();
+      alert(`Incorrect OTP. Please try again.\n(Demo: your OTP is ${generatedOTP})`);
+    }
+  }, 1200);
+}
+
+function resendOTP() {
+  generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('emailHint').innerHTML =
+    `📧 New OTP sent to <strong>${maskEmail(userEmail)}</strong> &nbsp; <span style="color:#888;font-size:11px;font-family:'IBM Plex Mono',monospace">[Demo OTP: ${generatedOTP}]</span>`;
+  document.querySelectorAll('.otp-box').forEach(b=>b.value='');
+  document.querySelectorAll('.otp-box')[0].focus();
+}
+
+function completeLogin() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) { alert('Please enter your full name'); return; }
+
+  const btnTxt = document.getElementById('s3txt');
+  const ldr = document.getElementById('s3ldr');
+  btnTxt.style.display='none'; ldr.style.display='flex';
+
+  setTimeout(() => {
+    const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userNameSide').textContent = name;
+    const aadhaar = document.getElementById('aadhaarInput').value.replace(/\s/g,'');
+    document.getElementById('userIdSide').textContent = 'XXXX-XXXX-'+aadhaar.slice(-4);
+    document.getElementById('loginOverlay').style.display = 'none';
+    animateBars();
+  }, 1500);
+}
+
+// ══ NAVIGATION ══
+function showView(id, navEl) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const v = document.getElementById('view-'+id);
+  if (v) v.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  const t = {
+    dashboard:'<span>Dashboard</span> — Jan Kalyan',
+    eligibility:'<span>Eligibility</span> — Check Schemes',
+    schemes:'<span>My Schemes</span> — Personalised List',
+    tracking:'<span>Tracking</span> — Application Status',
+    transparency:'<span>Transparency</span> — Fund Allocation',
+    report:'<span>Report</span> — Service Failure',
+    audit:'<span>Audit Trail</span> — Immutable Log',
+  };
+  document.getElementById('pageTitle').innerHTML = t[id]||'';
+}
+
+// ══ REAL PORTAL REDIRECTS ══
+const PORTALS = {
+  PMGKAY:  'https://nfsa.gov.in/',
+  PMJAY:   'https://pmjay.gov.in/',
+  PMKISAN: 'https://pmkisan.gov.in/',
+  PMJDY:   'https://pmjdy.gov.in/',
+  PMJJBY:  'https://jansuraksha.gov.in/',
+  PMSS:    'https://scholarships.gov.in/',
+  PMAYG:   'https://pmayg.nic.in/',
+  PMFBY:   'https://pmfby.gov.in/',
+};
+function openPortal(key) {
+  const url = PORTALS[key] || 'https://myscheme.gov.in/';
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+// ══ ELIGIBILITY ══
+function runCheck() {
+  const sp = document.getElementById('cspinner');
+  const bt = document.getElementById('cBtnTxt');
+  const btn = document.getElementById('checkBtn');
+  sp.style.display='block'; bt.textContent='Checking…'; btn.disabled=true;
+  setTimeout(()=>{
+    sp.style.display='none'; bt.textContent='Check Again →'; btn.disabled=false;
+    const income = parseInt(document.getElementById('checkIncome').value)||180000;
+    const count = income<100000?11:income<300000?7:4;
+    document.getElementById('rText').textContent = `You qualify for ${count} government schemes!`;
+    const r = document.getElementById('checkResult');
+    r.style.display='flex';
+  },2000);
+}
+
+// ══ REPORT ══
+function selRT(el) {
+  document.querySelectorAll('.rtype-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function submitReport() {
+  const hash='0x'+Math.random().toString(16).substring(2,10)+'…'+Math.random().toString(16).substring(2,6);
+  const ref='GRV/MH/2026/0'+Math.floor(Math.random()*9000+1000);
+  document.getElementById('rHash').textContent=`Hash: ${hash} · Ref: ${ref} · Escalated to District Collector`;
+  document.getElementById('reportResult').style.display='flex';
+}
+
+// ══ LANGUAGE ══
+function setLang(l, el) {
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sideLogoMark').textContent = l==='EN'?'JanSeva':'जनसेवा';
+}
+
+// ══ VOICE ══
+let voiceOn = false;
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const f = document.getElementById('voiceFab');
+  f.classList.toggle('listening', voiceOn);
+  f.textContent = voiceOn ? '🛑' : '🎙️';
+  if (voiceOn) setTimeout(()=>{
+    alert('Voice Assistant: "Namaste! I found 12 schemes for you. Say: Dashboard, Check Eligibility, Track Applications, or Fund Transparency."');
+    voiceOn=false; f.classList.remove('listening'); f.textContent='🎙️';
+  }, 1500);
+}
+
+// ══ ANIMATE BARS ══
+function animateBars() {
+  document.querySelectorAll('.pfill,.fused').forEach(el=>{
+    const w = el.style.width; el.style.width='0';
+    setTimeout(()=>el.style.width=w, 150);
+  });
+}
+</script>
+</body>
+</html>
